@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: shaukatali-wanderly-api
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: PORTFOLIO_ACCESS_TOKEN
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false

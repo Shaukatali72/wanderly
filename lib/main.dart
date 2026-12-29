@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wanderly/features/planner/data/planner_repository.dart';
 import 'package:wanderly/features/planner/domain/itinerary.dart';
 import 'package:wanderly/features/planner/presentation/planner_cubit.dart';
+import 'package:wanderly/features/planner/presentation/saved_trips_page.dart';
 
 void main() {
   const url = String.fromEnvironment('WANDERLY_API_URL');
@@ -16,8 +17,8 @@ void main() {
 }
 
 const _ink = Color(0xff18353c);
-const _sand = Color(0xfffff6e9);
-const _teal = Color(0xff137d75);
+const _sand = Color(0xfffaf7f4);
+const _teal = Color(0xff1255a5);
 
 class WanderlyApp extends StatelessWidget {
   const WanderlyApp({required this.repository, super.key});
@@ -50,6 +51,7 @@ class _Planner extends StatefulWidget {
 class _PlannerState extends State<_Planner> {
   final _controller = TextEditingController();
   final _form = GlobalKey<FormState>();
+  final _saved = <Itinerary>[];
   int _days = 3;
   String _interest = 'Culture';
   @override
@@ -58,13 +60,32 @@ class _PlannerState extends State<_Planner> {
     super.dispose();
   }
 
+  Future<void> _openSaved() async {
+    final cubit = context.read<PlannerCubit>();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SavedTripsPage(
+          trips: List.unmodifiable(_saved),
+          onOpen: cubit.open,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: BlocBuilder<PlannerCubit, PlannerState>(
         builder: (context, state) {
           if (state.plan case final plan?) {
-            return _ItineraryView(plan: plan);
+            return _ItineraryView(
+              plan: plan,
+              saved: _saved.contains(plan),
+              onSave: () => setState(() {
+                if (!_saved.contains(plan)) _saved.add(plan);
+              }),
+              onSaved: _openSaved,
+            );
           }
           return Form(
             key: _form,
@@ -86,6 +107,14 @@ class _PlannerState extends State<_Planner> {
                       ),
                     ),
                   ],
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _openSaved,
+                    icon: const Icon(Icons.bookmark_outline),
+                    label: const Text('Saved trips'),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Container(
@@ -211,7 +240,7 @@ class _PlannerState extends State<_Planner> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Template-generated ideas, not verified bookings or live local recommendations.',
+                  'Draft ideas, not verified bookings. A configured backend may use AI; do not enter private details.',
                 ),
               ],
             ),
@@ -223,8 +252,16 @@ class _PlannerState extends State<_Planner> {
 }
 
 class _ItineraryView extends StatelessWidget {
-  const _ItineraryView({required this.plan});
+  const _ItineraryView({
+    required this.plan,
+    required this.saved,
+    required this.onSave,
+    required this.onSaved,
+  });
   final Itinerary plan;
+  final bool saved;
+  final VoidCallback onSave;
+  final VoidCallback onSaved;
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(24),
@@ -245,10 +282,25 @@ class _ItineraryView extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Text(
-        '${plan.days.length} days · Draft itinerary',
+        '${plan.days.length} days · ${plan.mode == 'live' ? 'AI draft' : 'Template draft'}',
         style: const TextStyle(color: _teal, fontWeight: FontWeight.bold),
       ),
       const SizedBox(height: 12),
+      Wrap(
+        spacing: 8,
+        children: [
+          FilledButton.icon(
+            onPressed: saved ? null : onSave,
+            icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
+            label: Text(saved ? 'Saved' : 'Save trip'),
+          ),
+          OutlinedButton.icon(
+            onPressed: onSaved,
+            icon: const Icon(Icons.folder_open),
+            label: const Text('Saved trips'),
+          ),
+        ],
+      ),
       const Text(
         'A flexible starting point. Confirm venues, opening hours and transit independently.',
       ),

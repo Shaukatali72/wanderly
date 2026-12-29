@@ -30,4 +30,5 @@ class PlannerCubit extends Cubit<PlannerState> {
   }
 
   void reset() => emit(const PlannerState());
+  void open(Itinerary plan) => emit(PlannerState(plan: plan));
 }

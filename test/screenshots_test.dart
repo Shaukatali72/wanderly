@@ -75,5 +75,11 @@ void main() {
     await tester.tap(find.text('Build itinerary'));
     await tester.pumpAndSettle();
     await _capture(tester, key, 'itinerary');
+
+    await tester.tap(find.text('Save trip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved trips'));
+    await tester.pumpAndSettle();
+    await _capture(tester, key, 'saved-trips');
   }, skip: !enabled);
 }

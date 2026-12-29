@@ -48,19 +48,28 @@ class DemoPlannerRepository implements PlannerRepository {
 class ApiPlannerRepository implements PlannerRepository {
   const ApiPlannerRepository(this.url);
   final String url;
+  Map<String, String> get _headers {
+    const token = String.fromEnvironment('PORTFOLIO_ACCESS_TOKEN');
+    return {
+      'Content-Type': 'application/json',
+      if (token.isNotEmpty && Uri.parse(url).scheme == 'https')
+        'Authorization': 'Bearer $token',
+    };
+  }
+
   @override
   Future<Itinerary> plan(String destination, int days, String interest) async {
     final response = await http
         .post(
           Uri.parse('$url/itineraries'),
-          headers: {'Content-Type': 'application/json'},
+          headers: _headers,
           body: jsonEncode({
             'destination': destination,
             'days': days,
             'interest': interest,
           }),
         )
-        .timeout(const Duration(seconds: 15));
+        .timeout(const Duration(seconds: 40));
     if (response.statusCode != 200) {
       throw const FormatException('Could not create itinerary');
     }
