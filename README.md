@@ -1,2 +1,62 @@
-# wanderly
-Flutter &amp; FastAPI travel itinerary planner — functional portfolio MVP
+# Wanderly
+
+A Flutter and FastAPI travel itinerary portfolio project with a warm, teal Material 3 interface. Create an itinerary draft by selecting a destination, trip length and interest.
+
+## Actual Flutter screens
+
+Rendered from the implemented Flutter widgets at a 390 × 844 logical-pixel viewport.
+
+| Trip planner | Draft itinerary |
+| --- | --- |
+| <img src="docs/screenshots/planner.png" width="310" alt="Destination, duration and interest form"> | <img src="docs/screenshots/itinerary.png" width="310" alt="Day-by-day draft itinerary"> |
+
+## Implemented
+
+- Validated destination input, 1–7-day duration and culture, nature or food choices.
+- Day-by-day morning, afternoon and evening activities with reset/replan.
+- Deterministic local repository and optional FastAPI endpoint, with identical input contract.
+- Cubit state, repository boundary, feature-based domain/data/presentation architecture, loading and failure states.
+- API validation and Flutter widget tests.
+
+This is a template-based planning MVP, not a live AI travel agent. No real venues, availability, prices, hours, bookings or routing are verified. Confirm your destination details independently.
+
+## Running locally
+
+Flutter 3.47.8 / Dart 3.13.7; Python 3.13.
+
+```bash
+flutter pub get
+flutter run
+```
+
+Optional backend:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Android emulator debug:
+```bash
+flutter run --dart-define=WANDERLY_API_URL=http://10.0.2.2:8000
+```
+
+The API accepts `POST /itineraries` with destination, days and interest. Keep the demo endpoint private; use HTTPS and authenticated access before deployment. Native device networking has not been tested.
+
+## Verification
+
+```bash
+flutter analyze
+flutter test
+python -m pytest -q backend/tests
+```
+
+Optional screenshot test: `CAPTURE_SCREENSHOTS=1 FLUTTER_ROOT=/path/to/flutter flutter test test/screenshots_test.dart`.
+
+## Roadmap and design direction
+
+![Wanderly concept board, not implemented screens](docs/design/concept.jpg)
+
+Future work: live model-generated itinerary suggestions with source grounding, maps, real destination data, saved trips, authenticated accounts, offline persistence and native device integration tests.
